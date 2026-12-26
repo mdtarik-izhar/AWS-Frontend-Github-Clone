@@ -4,7 +4,7 @@ A GitHub-inspired web application built using React.js, Node.js, Express.js, Mon
 
 ## 🌐 Live Demo
 
-[Visit GitHub Clone](https://aws-frontend-github-clone.vercel.app/)
+[Visit GitHub Clone – Login](https://aws-frontend-github-clone.vercel.app/auth)
 
 ## ✨ Features
 
