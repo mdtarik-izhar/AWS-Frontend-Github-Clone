@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import "./dashboard.css";
 import Navbar from "../Navbar";
@@ -16,21 +17,48 @@ const Dashboard = () => {
         const response = await fetch(
           `https://aws-backend-github-clone.onrender.com/repo/user/${userId}`
         );
+
+        if (!response.ok) {
+          throw new Error(`Repositories API error: ${response.status}`);
+        }
+
         const data = await response.json();
-        setRepositories(data.repositories);
+
+        console.log("User repositories response:", data);
+
+        setRepositories(
+          Array.isArray(data.repositories) ? data.repositories : []
+        );
       } catch (err) {
-        console.error("Error while fecthing repositories: ", err);
+        console.error("Error while fetching repositories:", err);
+        setRepositories([]);
       }
     };
 
     const fetchSuggestedRepositories = async () => {
       try {
-        const response = await fetch(`https://aws-backend-github-clone.onrender.com/repo/all`);
+        const response = await fetch(
+          "https://aws-backend-github-clone.onrender.com/repo/all"
+        );
+
+        if (!response.ok) {
+          throw new Error(`Suggested repositories API error: ${response.status}`);
+        }
+
         const data = await response.json();
-        console.log("All repositories: ", data);
-        setSuggestedRepositories(data);
+
+        console.log("Suggested repositories response:", data);
+
+        setSuggestedRepositories(
+          Array.isArray(data)
+            ? data
+            : Array.isArray(data.repositories)
+            ? data.repositories
+            : []
+        );
       } catch (err) {
-        console.error("Error while fecthing repositories: ", err);
+        console.error("Error while fetching suggested repositories:", err);
+        setSuggestedRepositories([]);
       }
     };
 
@@ -39,12 +67,13 @@ const Dashboard = () => {
   }, []);
 
   useEffect(() => {
-    if (searchQuery == "") {
+    if (searchQuery.trim() === "") {
       setSearchResults(repositories);
     } else {
       const filteredRepo = repositories.filter((repo) =>
-        repo.name.toLowerCase().includes(searchQuery.toLowerCase())
+        repo.name?.toLowerCase().includes(searchQuery.toLowerCase())
       );
+
       setSearchResults(filteredRepo);
     }
   }, [searchQuery, repositories]);
@@ -52,20 +81,22 @@ const Dashboard = () => {
   return (
     <>
       <Navbar />
+
       <section id="dashboard">
         <aside>
           <h3>Suggested Repositories</h3>
-          {suggestedRepositories.map((repo) => {
-            return (
-              <div key={repo._id}>
-                <h4>{repo.name}</h4>
-                <h4>{repo.description}</h4>
-              </div>
-            );
-          })}
+
+          {suggestedRepositories.map((repo) => (
+            <div key={repo._id}>
+              <h4>{repo.name}</h4>
+              <h4>{repo.description}</h4>
+            </div>
+          ))}
         </aside>
+
         <main>
           <h2>Your Repositories</h2>
+
           <div id="search">
             <input
               type="text"
@@ -74,17 +105,18 @@ const Dashboard = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          {searchResults.map((repo) => {
-            return (
-              <div key={repo._id}>
-                <h4>{repo.name}</h4>
-                <h4>{repo.description}</h4>
-              </div>
-            );
-          })}
+
+          {searchResults.map((repo) => (
+            <div key={repo._id}>
+              <h4>{repo.name}</h4>
+              <h4>{repo.description}</h4>
+            </div>
+          ))}
         </main>
+
         <aside>
           <h3>Upcoming Events</h3>
+
           <ul>
             <li>
               <p>Tech Conference - Dec 15</p>
